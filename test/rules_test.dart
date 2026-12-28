@@ -26,7 +26,7 @@ void main() {
       tiles: setLetters.split('').map(e.tiles.make).toList(),
       x: 200,
       y: 200,
-      vx: 0,
+      vy: 0,
       wobbleAmp: 0,
       wobbleFreq: 1,
       phase: 0,
@@ -87,10 +87,14 @@ void main() {
     expect(e.you.held, s);
   });
 
-  test('a set is released after 5 seconds with no word', () {
+  test('a set is released after 10 seconds with no word', () {
     final e = newEngine()..rivalActive = false;
     final s = holdSet(e, 'CAT', 'EIOUNRS');
-    for (var i = 0; i < 52; i++) {
+    for (var i = 0; i < 98; i++) {
+      e.tick(0.1);
+    }
+    expect(e.you.held, s);
+    for (var i = 0; i < 4; i++) {
       e.tick(0.1);
     }
     expect(e.you.held, isNull);
@@ -153,6 +157,86 @@ void main() {
       most = max(most, e.sets.length);
     }
     expect(most, lessThanOrEqualTo(4));
+  });
+
+  test('every set rises from the bottom', () {
+    final e = newEngine(seed: 5);
+    final seen = <int>{};
+    for (var i = 0; i < 400; i++) {
+      e.tick(0.1);
+      for (final s in e.sets) {
+        expect(s.vy, lessThan(0));
+        if (seen.add(s.id)) expect(s.y, greaterThan(e.height - s.radius - 20));
+      }
+    }
+    expect(seen.length, greaterThan(5));
+  });
+
+  test('a free set takes about 10 seconds to rise through the screen', () {
+    final e = newEngine(seed: 2)..rivalActive = false;
+    final lastAge = <int, double>{};
+    final left = <double>[];
+    for (var i = 0; i < 900; i++) {
+      e.tick(0.05);
+      final now = {for (final s in e.sets) s.id: s.age};
+      for (final id in lastAge.keys) {
+        if (!now.containsKey(id)) left.add(lastAge[id]!);
+      }
+      lastAge
+        ..clear()
+        ..addAll(now);
+    }
+    expect(left, isNotEmpty);
+    for (final age in left) {
+      expect(age, inInclusiveRange(9.8, 10.3));
+    }
+  });
+
+  test('bubbles never overlap, with Bolt playing', () {
+    for (final seed in [1, 4, 9]) {
+      final e = newEngine(seed: seed);
+      for (var i = 0; i < 1500; i++) {
+        e.tick(1 / 60);
+        for (var a = 0; a < e.sets.length; a++) {
+          for (var b = a + 1; b < e.sets.length; b++) {
+            final p = e.sets[a], q = e.sets[b];
+            final d = sqrt(pow(p.x - q.x, 2) + pow(p.y - q.y, 2));
+            expect(d, greaterThanOrEqualTo(p.radius + q.radius - 0.5),
+                reason: 'seed $seed, tick $i');
+          }
+        }
+      }
+    }
+  });
+
+  test('remove last tile takes back only the last picked tile', () {
+    final e = newEngine()..rivalActive = false;
+    final s = holdSet(e, 'TRAIN', 'EEEEEEE');
+    for (final t in s.tiles.take(3)) {
+      e.toggleTile(t);
+    }
+    expect(e.draftWord, 'TRA');
+    e.removeLastTile();
+    expect(e.draftWord, 'TR');
+    expect(e.isInDraft(s.tiles[2]), isFalse);
+    e
+      ..removeLastTile()
+      ..removeLastTile()
+      ..removeLastTile();
+    expect(e.draft, isEmpty);
+  });
+
+  test('a found word pops the bubble and shows the word', () {
+    final e = newEngine();
+    final s = holdSet(e, 'TRAIN', 'EEEEEEE');
+    e.submitWord(Side.you, s.tiles.toList());
+    expect(e.pops.single.word, 'TRAIN');
+    expect(e.pops.single.side, Side.you);
+    expect(e.sets.contains(s), isFalse);
+    for (var i = 0; i < 20; i++) {
+      e.tick(0.1);
+    }
+    expect(e.pops, isEmpty);
   });
 
   test('every new set can make a word', () {

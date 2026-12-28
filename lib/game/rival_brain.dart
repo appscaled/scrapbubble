@@ -80,8 +80,8 @@ class RivalBrain {
     final catchable = e.sets
         .where((s) =>
             s.isCatchableBy(Side.rival) &&
-            s.x > s.radius * 0.5 &&
-            s.x < e.width - s.radius * 0.5)
+            s.y > s.radius * 0.5 &&
+            s.y < e.height - s.radius * 0.5)
         .toList();
     if (catchable.isEmpty) {
       _targetId = null;

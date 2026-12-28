@@ -34,11 +34,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 const Text('How to play', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 10),
                 for (final line in const [
-                  'Bubbles of letters drift across the screen. Tap one to catch it.',
-                  'You have 5 seconds to make a word. Use at least 2 letters from the bubble, plus any tiles from your hand.',
+                  'Bubbles of letters rise up the screen. Tap one to catch it.',
+                  'You have 10 seconds to make a word. Use at least 2 letters from the bubble, plus any tiles from your hand.',
                   'Words made in under 2 seconds score 1.5 times the tile total.',
                   'Score and the next bubble is yours alone for a moment. Catch it to grow your combo, up to x5.',
-                  "No word in 5 seconds and the bubble floats free again. Beat Bolt's score in 90 seconds.",
+                  "No word in 10 seconds and the bubble floats free again. Beat Bolt's score in 90 seconds.",
                 ])
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),

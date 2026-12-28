@@ -19,4 +19,7 @@ class Palette {
 
   /// The rival's.
   static const magenta = Color(0xFFFF4FA3);
+
+  /// Hold countdown in its last seconds.
+  static const red = Color(0xFFFF3B30);
 }

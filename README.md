@@ -1,7 +1,7 @@
 # Scrap Bubble
 
-A real-time word game for phones. Bubbles of letters drift across the screen.
-Catch one, make a word in 5 seconds, and keep the next bubble to yourself to
+A real-time word game for phones. Bubbles of letters rise up the screen.
+Catch one, make a word in 10 seconds, and keep the next bubble to yourself to
 build a combo.
 
 This is the first playable prototype of the core loop, built with Flutter and
@@ -11,24 +11,35 @@ a computer rival called Bolt.
 
 ## What the prototype does
 
-- Up to 4 bubbles drift across the screen on wavy paths: 2 at the start, rising
-  to 4 near the end, a little faster as the round goes on. Free bubbles
-  reshuffle their letters as they move.
-- Tap a bubble to catch it. Its rim becomes a 5-second ring.
+- Up to 4 bubbles rise from the bottom of the screen to the top, swaying
+  gently, like bubbles going to the surface: 2 at the start, rising to 4 near
+  the end. A free bubble takes 10 seconds to cross the screen and disappear.
+  Bubbles never overlap: a new one waits for room at the bottom, and they
+  push each other aside. Each bubble keeps the same letters, in the same
+  order, while it rises. A caught bubble stops where it is.
+- Tap a bubble to catch it. Its rim becomes a 10-second ring,
+  which turns red for the last 3 seconds.
 - Make a word from the bubble's letters plus tiles from your hand (7 tiles).
   The word must use at least 2 letters from the bubble. Tap tiles to spell,
-  tap a picked tile to take it back, then Submit.
+  tap a picked tile to take it back, use the backspace button to remove
+  the last tile, or Clear to start again, then Submit.
 - Words are checked against the ENABLE word list (168,551 words).
+- When you or Bolt find a word, the bubble pops into droplets and the word
+  shows where it was, with its score, before fading away.
 - Score = tile total (letters are worth 1, 2, 3 or 5), times 1.5 rounded up if
   the word took under 2 seconds, times your combo.
 - After you score, the next bubble is yours alone for 1.5 seconds. Catch it and
   score again to raise your combo, up to x5. Letting that window pass, or
   catching a bubble without priority, starts the combo again at x1.
-- No word in 5 seconds and the bubble floats free again for anyone to catch.
+- No word in 10 seconds and the bubble floats free again for anyone to catch.
 - Bolt, the computer rival, catches bubbles, makes words and gets priority the
   same way. Pick Easy, Medium or Hard on the home screen.
-- Results screen with both scores, your best combo, your fast words and each
-  word's score. Pause button during play.
+- Results screen with both scores, your best combo and fast words, and every
+  word you and Bolt scored, each with how its score was made.
+- The background is a sea scene that follows the round clock: bright day
+  with the sun and a boat on the surface, people diving off it, then golden
+  light, sunset and night with a moon and stars as time runs out.
+- Pause button during play.
 
 Not in the prototype yet: other modes (5X Killer, Sprint, Long Words), day
 mode, sounds, final art and fonts, the start page, leagues, reminders and the
@@ -132,7 +143,7 @@ flutter test
 ```
 
 The tests check the scoring examples from the plan (TRAIN fast at x3 = 24,
-MOLDS at x5 = 35), the 2-letter rule, the 5-second release, priority and
+MOLDS at x5 = 35), the 2-letter rule, the 10-second release, priority and
 combo, the 4-bubble limit, that every bubble can make a word, and that full
 rounds with Bolt run to the end.
 
@@ -140,7 +151,7 @@ rounds with Bolt run to the end.
 
 | File | What it holds |
 | --- | --- |
-| `lib/game/rules.dart` | Every tunable number: round length, 5 s hold, 2 s speed bonus and x1.5, priority window, combo cap, bubble counts and speeds |
+| `lib/game/rules.dart` | Every tunable number: round length, 10 s hold, red warning at 3 s, 2 s speed bonus and x1.5, priority window, combo cap, bubble counts, 10 s rise and the gap between bubbles |
 | `lib/game/letters.dart` | Tile points (1/2/3/5) and how often each letter is drawn |
 | `lib/game/round_engine.dart` | The round's rules: bubbles, catching, word checks, scoring, priority, combo, release |
 | `lib/game/rival_brain.dart` | How Bolt plays at each level |
@@ -159,9 +170,9 @@ rounds with Bolt run to the end.
 - Bolt sticks to words of up to 4, 5 or 6 letters (Easy, Medium, Hard) so he
   plays like a person rather than a dictionary. His timings are in
   `rival_brain.dart`.
-- A priority bubble comes in already on screen at the edge, so its owner has
+- A priority bubble comes in already on screen at the bottom, so its owner has
   time to reach it in 1.5 seconds.
-- Colours follow the night mode of the bubble design. Fonts are the system
+- Bubble and panel colours follow the night mode of the bubble design. Fonts are the system
   default for now.
 
 ## Word list licence

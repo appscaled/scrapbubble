@@ -235,6 +235,7 @@ class _Composer extends StatelessWidget {
   List<Widget> _composer(LetterSet held) {
     final left = max(0.0, engine.rules.holdSeconds - held.heldFor);
     final fast = held.heldFor < engine.rules.fastSeconds;
+    final warn = left <= engine.rules.warnSeconds;
     return [
       Row(
         children: [
@@ -247,11 +248,14 @@ class _Composer extends StatelessWidget {
                 CircularProgressIndicator(
                   value: left / engine.rules.holdSeconds,
                   strokeWidth: 4,
-                  color: Palette.lime,
+                  color: warn ? Palette.red : Palette.lime,
                   backgroundColor: Palette.line,
                 ),
                 Text(left.toStringAsFixed(1),
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                    style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: warn ? Palette.red : null)),
               ],
             ),
           ),
@@ -295,6 +299,11 @@ class _Composer extends StatelessWidget {
           OutlinedButton(
             onPressed: engine.draft.isEmpty ? null : engine.clearDraft,
             child: const Text('Clear'),
+          ),
+          const SizedBox(width: 8),
+          OutlinedButton(
+            onPressed: engine.draft.isEmpty ? null : engine.removeLastTile,
+            child: const Icon(Icons.backspace_outlined, size: 20, semanticLabel: 'Remove last tile'),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -424,24 +433,9 @@ class _Results extends StatelessWidget {
             style: const TextStyle(color: Palette.textSoft),
           ),
           const SizedBox(height: 20),
-          if (you.words.isNotEmpty) ...[
-            const Text('YOUR WORDS', style: TextStyle(fontSize: 11, letterSpacing: 1.2, color: Palette.textMuted)),
-            const SizedBox(height: 6),
-            for (final word in you.words)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Row(
-                  children: [
-                    Expanded(child: Text(word.word, style: const TextStyle(fontWeight: FontWeight.w700))),
-                    Text(
-                      '${word.base}${word.fast ? ' x1.5' : ''} x${word.combo} = ${word.total}',
-                      style: const TextStyle(color: Palette.textSoft),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-          const SizedBox(height: 24),
+          ..._wordList('Your words', you.words, Palette.lime),
+          ..._wordList("Bolt's words", engine.rival.words, Palette.magenta),
+          const SizedBox(height: 4),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Palette.lime,
@@ -457,6 +451,34 @@ class _Results extends StatelessWidget {
       ),
     );
   }
+
+  /// One player's scored words, each with how its score was made.
+  List<Widget> _wordList(String title, List<ScoredWord> words, Color color) => [
+        Text(title.toUpperCase(),
+            style: const TextStyle(fontSize: 11, letterSpacing: 1.2, color: Palette.textMuted)),
+        const SizedBox(height: 6),
+        if (words.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 3),
+            child: Text('No words', style: TextStyle(color: Palette.textMuted)),
+          ),
+        for (final word in words)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Row(
+              children: [
+                Expanded(
+                    child: Text(word.word,
+                        style: TextStyle(fontWeight: FontWeight.w700, color: color))),
+                Text(
+                  '${word.base}${word.fast ? ' x1.5' : ''} x${word.combo} = ${word.total}',
+                  style: const TextStyle(color: Palette.textSoft),
+                ),
+              ],
+            ),
+          ),
+        const SizedBox(height: 20),
+      ];
 
   Widget _score(String name, int score, Color color) => Expanded(
         child: Column(

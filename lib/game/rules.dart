@@ -5,7 +5,8 @@
 class Rules {
   const Rules({
     this.roundSeconds = 90,
-    this.holdSeconds = 5,
+    this.holdSeconds = 10,
+    this.warnSeconds = 3,
     this.fastSeconds = 2,
     this.fastFactor = 1.5,
     this.priorityWindowSeconds = 1.5,
@@ -15,10 +16,9 @@ class Rules {
     this.minWordLength = 2,
     this.setsAtStart = 2,
     this.setsAtEnd = 4,
-    this.crossSecondsAtStart = 9,
-    this.crossSecondsAtEnd = 5.5,
+    this.riseSeconds = 10,
+    this.bubbleGap = 8,
     this.spawnGapSeconds = 0.7,
-    this.shuffleEverySeconds = 1.6,
   });
 
   /// Length of a Classic round.
@@ -26,6 +26,9 @@ class Rules {
 
   /// Time the catcher has to make a word before the set is released.
   final double holdSeconds;
+
+  /// The hold countdown turns red when this many seconds are left.
+  final double warnSeconds;
 
   /// Words made faster than this get the speed bonus.
   final double fastSeconds;
@@ -52,13 +55,13 @@ class Rules {
   final int setsAtStart;
   final int setsAtEnd;
 
-  /// Seconds a set takes to cross the screen, at the start and at the end.
-  final double crossSecondsAtStart;
-  final double crossSecondsAtEnd;
+  /// Seconds a free set takes to rise from the bottom of the screen to the
+  /// top and disappear, like a bubble going to the surface.
+  final double riseSeconds;
+
+  /// Smallest space, in pixels, kept between two bubbles so they never overlap.
+  final double bubbleGap;
 
   /// Pause between a set leaving and a new one coming in.
   final double spawnGapSeconds;
-
-  /// Free sets reshuffle their letters this often.
-  final double shuffleEverySeconds;
 }

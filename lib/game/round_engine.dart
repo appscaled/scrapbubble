@@ -11,30 +11,33 @@ enum Side { you, rival }
 
 enum RoundPhase { playing, over }
 
-/// One bubble: a set of letters drifting across the play area.
+/// One bubble: a set of letters rising through the play area.
 class LetterSet {
   LetterSet({
     required this.id,
     required this.tiles,
     required this.x,
     required this.y,
-    required this.vx,
+    required this.vy,
     required this.wobbleAmp,
     required this.wobbleFreq,
     required this.phase,
-  }) : baseY = y;
+  }) : baseX = x;
 
   final int id;
   final List<Tile> tiles;
   double x;
   double y;
-  final double baseY;
-  double vx;
+
+  /// The line the bubble sways around. Pushes from other bubbles move it.
+  double baseX;
+
+  /// Vertical speed in pixels per second; negative is upward.
+  double vy;
   final double wobbleAmp;
   final double wobbleFreq;
   final double phase;
   double age = 0;
-  double shuffleIn = 0;
 
   /// Who holds the set now, if anyone.
   Side? holder;
@@ -86,18 +89,33 @@ class PlayerState {
   int get fastWords => words.where((w) => w.fast).length;
 }
 
-/// A short floating text in the play area, such as "+24" or "Released".
+/// A short floating text in the play area, such as "Released".
 class FloatText {
-  FloatText(this.text, this.x, this.y, this.side, {this.big = false});
+  FloatText(this.text, this.x, this.y, this.side);
 
   final String text;
   final double x;
   final double y;
   final Side? side;
-  final bool big;
   double age = 0;
 
   static const double life = 1.2;
+}
+
+/// A bubble popping after someone found a word in it: the bubble bursts and
+/// the word shows where it was.
+class Pop {
+  Pop(this.word, this.total, this.x, this.y, this.radius, this.side);
+
+  final String word;
+  final int total;
+  final double x;
+  final double y;
+  final double radius;
+  final Side side;
+  double age = 0;
+
+  static const double life = 1.8;
 }
 
 enum SubmitResult { scored, tooShort, notAWord, tooFewSetLetters, noSet }
@@ -131,6 +149,7 @@ class RoundEngine extends ChangeNotifier {
 
   final List<LetterSet> sets = [];
   final List<FloatText> floats = [];
+  final List<Pop> pops = [];
 
   double width = 390;
   double height = 520;
@@ -166,12 +185,6 @@ class RoundEngine extends ChangeNotifier {
     return min(rules.setsAtEnd, rules.setsAtStart + (progress * (span + 1)).floor());
   }
 
-  double get _speed {
-    final cross = rules.crossSecondsAtStart +
-        (rules.crossSecondsAtEnd - rules.crossSecondsAtStart) * progress;
-    return (width + 240) / cross;
-  }
-
   void setArea(double w, double h) {
     width = w;
     height = h;
@@ -194,6 +207,10 @@ class RoundEngine extends ChangeNotifier {
       f.age += dt;
     }
     floats.removeWhere((f) => f.age > FloatText.life);
+    for (final p in pops) {
+      p.age += dt;
+    }
+    pops.removeWhere((p) => p.age > Pop.life);
     if (message != null) {
       messageAge += dt;
       if (messageAge > 1.6) message = null;
@@ -204,27 +221,74 @@ class RoundEngine extends ChangeNotifier {
   }
 
   void _moveSets(double dt) {
+    // Free bubbles rise and sway gently; a held bubble stays where it was caught.
     for (final s in sets) {
       s.age += dt;
       if (s.holder == null) {
-        s.x += s.vx * dt;
-        s.y = s.baseY + sin(s.age * s.wobbleFreq + s.phase) * s.wobbleAmp;
-        s.shuffleIn -= dt;
-        if (s.shuffleIn <= 0) {
-          s.tiles.shuffle(random);
-          s.shuffleIn = rules.shuffleEverySeconds * (0.8 + random.nextDouble() * 0.5);
-        }
-        final r = s.radius;
-        if ((s.vx > 0 && s.x - r > width + 10) || (s.vx < 0 && s.x + r < -10)) {
-          s.gone = true;
-        }
+        s.y += s.vy * dt;
+        s.x = s.baseX + sin(s.age * s.wobbleFreq + s.phase) * s.wobbleAmp;
       }
+    }
+    _keepApart();
+    for (final s in sets) {
+      if (s.holder == null && s.y + s.radius < -10) s.gone = true;
     }
     sets.removeWhere((s) {
       if (!s.gone) return false;
       if (s.reservedFor != null) _priorityLost(s.reservedFor!);
       return true;
     });
+  }
+
+  /// Pushes bubbles apart so they never overlap. A held bubble doesn't move;
+  /// a free one slides around it.
+  void _keepApart() {
+    for (var pass = 0; pass < 4; pass++) {
+      var moved = false;
+      for (var i = 0; i < sets.length; i++) {
+        for (var j = i + 1; j < sets.length; j++) {
+          final a = sets[i], b = sets[j];
+          final aFixed = a.holder != null, bFixed = b.holder != null;
+          if (aFixed && bFixed) continue;
+          var dx = b.x - a.x, dy = b.y - a.y;
+          final need = a.radius + b.radius + rules.bubbleGap;
+          final d2 = dx * dx + dy * dy;
+          if (d2 >= need * need) continue;
+          var d = sqrt(d2);
+          if (d < 0.01) {
+            dx = 1;
+            dy = 0;
+            d = 1;
+          }
+          var nx = dx / d, ny = dy / d;
+          // Straight above or below: lean sideways so the lower one slides past.
+          if (nx.abs() < 0.3) {
+            final side = a.x != b.x ? (b.x > a.x ? 1.0 : -1.0) : (b.x <= width / 2 ? 1.0 : -1.0);
+            nx = 0.3 * side;
+            final len = sqrt(nx * nx + ny * ny);
+            nx /= len;
+            ny /= len;
+          }
+          final overlap = need - d;
+          final shareA = aFixed ? 0.0 : (bFixed ? 1.0 : 0.5);
+          final shareB = 1 - shareA;
+          _shift(a, -nx * overlap * shareA, -ny * overlap * shareA);
+          _shift(b, nx * overlap * shareB, ny * overlap * shareB);
+          moved = true;
+        }
+      }
+      if (!moved) break;
+    }
+  }
+
+  void _shift(LetterSet s, double dx, double dy) {
+    if (dx == 0 && dy == 0) return;
+    final r = s.radius;
+    final nx = s.x + dx;
+    final clamped = nx.clamp(r, max(r, width - r)).toDouble();
+    s.baseX += clamped - s.x;
+    s.x = clamped;
+    s.y += dy;
   }
 
   void _updateHolds(double dt) {
@@ -256,12 +320,16 @@ class RoundEngine extends ChangeNotifier {
     final active = sets.length;
     if (active >= setCap) return;
     if (_pendingPriority == null && _spawnIn > 0) return;
-    sets.add(_makeSet(_pendingPriority));
+    final s = _makeSet(_pendingPriority);
+    // Wait until there is room at the bottom, so bubbles never overlap.
+    if (s == null) return;
+    sets.add(s);
     _pendingPriority = null;
     _spawnIn = rules.spawnGapSeconds;
   }
 
-  LetterSet _makeSet(Side? reservedFor) {
+  /// A new set entering from the bottom, or null if there is no room yet.
+  LetterSet? _makeSet(Side? reservedFor) {
     // Seed each set with a real word so it can always be solved, sometimes
     // with one extra letter mixed in.
     final seed = dictionary.randomWord(random.nextInt, 3, 5);
@@ -271,29 +339,25 @@ class RoundEngine extends ChangeNotifier {
     }
     letters.shuffle(random);
 
-    final fromLeft = random.nextBool();
-    final lanes = [0.2, 0.42, 0.64, 0.84];
-    final used = sets.map((s) => s.baseY / max(1, height)).toList();
-    lanes.sort((a, b) => _laneCrowd(b, used).compareTo(_laneCrowd(a, used)));
-    final lane = lanes.first;
-    final tileSet = [for (final l in letters) tiles.make(l)];
-    final r = 34.0 + tileSet.length * 9.0;
-    final speed = _speed * (0.85 + random.nextDouble() * 0.3);
-    // A reserved set starts on screen so its owner can reach it in time.
-    final startX = reservedFor != null
-        ? (fromLeft ? r + 8 : width - r - 8)
-        : (fromLeft ? -r : width + r);
+    final r = 34.0 + letters.length * 9.0;
+    // Every set rises from just below the bottom edge to just above the top
+    // in riseSeconds. A reserved set starts on screen so its owner can reach
+    // it in time.
+    final y = reservedFor != null ? height - r - 8 : height + r;
+    final x = _freeSpot(r, y);
+    if (x == null) return null;
+
     final s = LetterSet(
       id: _nextSetId++,
-      tiles: tileSet,
-      x: startX,
-      y: (lane * height).clamp(r, max(r, height - r)),
-      vx: fromLeft ? speed : -speed,
-      wobbleAmp: height * 0.05,
-      wobbleFreq: 1.2 + random.nextDouble(),
+      tiles: [for (final l in letters) tiles.make(l)],
+      x: x,
+      y: y,
+      vy: -(height + 2 * r) / rules.riseSeconds,
+      wobbleAmp: 10,
+      wobbleFreq: 1.2 + random.nextDouble() * 0.8,
       phase: random.nextDouble() * pi * 2,
     );
-    s.shuffleIn = rules.shuffleEverySeconds;
+    s.x = x + sin(s.phase) * s.wobbleAmp;
     if (reservedFor != null) {
       s.reservedFor = reservedFor;
       s.reserveLeft = rules.priorityWindowSeconds;
@@ -301,12 +365,33 @@ class RoundEngine extends ChangeNotifier {
     return s;
   }
 
-  double _laneCrowd(double lane, List<double> used) {
-    var nearest = 1.0;
-    for (final u in used) {
-      nearest = min(nearest, (u - lane).abs());
+  /// A spot across the screen where a bubble of radius [r] at height [y]
+  /// would not touch any other bubble, or null if there is none.
+  double? _freeSpot(double r, double y) {
+    final lo = r + 10, hi = max(lo, width - r - 10);
+    // Room left after the gap and both bubbles' sway (10 px each).
+    double roomAt(double x) {
+      var room = double.infinity;
+      for (final o in sets) {
+        final dx = o.x - x, dy = o.y - y;
+        room = min(room, sqrt(dx * dx + dy * dy) - o.radius - r - rules.bubbleGap - 20);
+      }
+      return room;
     }
-    return nearest;
+
+    double? best;
+    var bestRoom = 0.0;
+    for (var i = 0; i < 12; i++) {
+      final x = lo + random.nextDouble() * (hi - lo);
+      final room = roomAt(x);
+      if (room < 0) continue;
+      // With nothing nearby any spot will do; keep the first, which is random.
+      if (best == null || (room > bestRoom && room.isFinite)) {
+        best = x;
+        bestRoom = room;
+      }
+    }
+    return best;
   }
 
   // ---------------------------------------------------------------- catching
@@ -389,6 +474,13 @@ class RoundEngine extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Takes back the last tile picked for the word, like a backspace.
+  void removeLastTile() {
+    if (draft.isEmpty) return;
+    draft.removeLast();
+    notifyListeners();
+  }
+
   void clearDraft() {
     draft.clear();
     notifyListeners();
@@ -442,7 +534,7 @@ class RoundEngine extends ChangeNotifier {
     p.bestCombo = max(p.bestCombo, combo);
     p.words.add(ScoredWord(word, base, fast, combo, total));
 
-    floats.add(FloatText('$word +$total', s.x, s.y, side, big: true));
+    pops.add(Pop(word, total, s.x, s.y, s.radius, side));
     if (side == Side.rival) rivalNews = 'Bolt scored $word +$total';
 
     // The set pops; used hand tiles are replaced from the bag.
