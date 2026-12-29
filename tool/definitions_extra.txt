@@ -1,0 +1,539 @@
+# Hand-written definitions for words WordNet lacks or defines oddly.
+# "word definition", or "word =base" to share the base word's definition.
+
+# Small words
+an one; used before a vowel sound
+and also; in addition to
+any one or some, no matter which
+are =be
+am =be
+is =be
+was =be
+were =be
+been =be
+wert =be
+at in or near a place or time
+by next to; through the action of
+for meant to help or be given to
+from starting at; out of
+he a male person or animal already mentioned
+her belonging to a female already mentioned
+hers the one belonging to her
+him a male already mentioned
+his belonging to a male already mentioned
+how in what way
+if on condition that
+in inside; within
+into to the inside of
+it the thing already mentioned
+its belonging to it
+me the person speaking
+mine belonging to me; also a place where minerals are dug
+my belonging to me
+no not any; the opposite of yes
+nor and not either
+of belonging to; made from
+on touching the top of; working
+onto to a place on top of
+or used to link choices
+our belonging to us
+ours the one belonging to us
+per for each
+she a female already mentioned
+than used to compare two things
+that the one over there; the one mentioned
+the used before a particular thing
+thee an old word for you
+their belonging to them
+theirs the one belonging to them
+them the people or things already mentioned
+these the ones here
+they the people or things already mentioned
+this the one here
+those the ones over there
+thou an old word for you
+through from one side to the other
+thru an informal spelling of through
+thy an old word for your
+thus in this way
+till up to the time that
+to in the direction of
+unto an old word for to
+until up to the time that
+upon on; on top of
+us the people speaking
+we the people speaking
+what which thing
+when at what time
+where in or to what place
+which what one
+while during the time that
+who which person
+whom which person
+whose belonging to which person
+why for what reason
+with together; having
+within inside
+without not having
+you the person spoken to
+your belonging to you
+yours the one belonging to you
+ye an old word for you
+about on the subject of; roughly
+above higher than
+after later than
+against touching; opposed to
+along from one end to the other
+among in the middle of a group
+around on every side of
+because for the reason that
+before earlier than
+behind at the back of
+below lower than
+beneath under
+beside next to
+between in the space separating two things
+beyond on the far side of
+during at the same time as
+except not including
+since from a past time until now
+toward in the direction of
+towards in the direction of
+under below; beneath
+although even though
+could was able to
+should ought to
+would used for something imagined or likely
+shall used for something that will happen
+might possibly will; also great power
+must have to
+ought should
+unless except if
+whether used to introduce choices
+anyone any person
+anybody any person
+anything any thing at all
+everyone every person
+everybody every person
+everything all things
+someone some person
+somebody some person
+something a thing not named
+nobody no person
+nothing not anything
+none not one
+itself it and no other
+himself him and no other
+herself her and no other
+myself me and no other
+yourself you and no other
+themselves them and no others
+ourselves us and no others
+
+# Irregular forms
+had =have
+has =have
+hath =have
+hast =have
+did =do
+does =do
+done =do
+dost =do
+doth =do
+got =get
+gotten =get
+ran =run
+went =go
+gone =go
+sat =sit
+ate =eat
+eaten =eat
+fed =feed
+led =lead
+met =meet
+hid =hide
+hidden =hide
+rode =ride
+ridden =ride
+rang =ring
+rung =ring
+sang =sing
+sung =sing
+sank =sink
+swam =swim
+swum =swim
+spun =spin
+sped =speed
+slid =slide
+flew =fly
+grew =grow
+knew =know
+known =know
+threw =throw
+thrown =throw
+drew =draw
+blew =blow
+fled =flee
+bled =bleed
+bred =breed
+lent =lend
+sent =send
+spent =spend
+kept =keep
+slept =sleep
+swept =sweep
+wept =weep
+crept =creep
+leapt =leap
+dealt =deal
+meant =mean
+told =tell
+sold =sell
+said =say
+paid =pay
+laid =lay
+made =make
+took =take
+taken =take
+shook =shake
+shaken =shake
+woke =wake
+woken =wake
+wore =wear
+worn =wear
+tore =tear
+torn =tear
+swore =swear
+bore =bear
+chose =choose
+chosen =choose
+froze =freeze
+spoke =speak
+spoken =speak
+stole =steal
+stolen =steal
+broke =break
+drove =drive
+driven =drive
+wrote =write
+written =write
+rose =rise
+risen =rise
+arose =arise
+gave =give
+given =give
+came =come
+became =become
+stood =stand
+held =hold
+heard =hear
+built =build
+bought =buy
+brought =bring
+caught =catch
+fought =fight
+sought =seek
+taught =teach
+thought =think
+began =begin
+begun =begin
+drank =drink
+stuck =stick
+struck =strike
+stung =sting
+swung =swing
+clung =cling
+flung =fling
+hung =hang
+dug =dig
+won =win
+shot =shoot
+lost =lose
+felt =feel
+fell =fall
+fallen =fall
+forgot =forget
+forgave =forgive
+bitten =bite
+bit a small piece or amount
+strode =stride
+strove =strive
+wove =weave
+woven =weave
+trod =tread
+shone =shine
+sewn =sew
+sawn =saw
+seen =see
+dying =die
+lying =lie
+tying =tie
+men =man
+women =woman
+children =child
+feet =foot
+teeth =tooth
+geese =goose
+mice =mouse
+lice =louse
+oxen =ox
+better =good
+best =good
+worse =bad
+worst =bad
+dove =dive
+lit =light
+
+# Exclamations and informal words
+ah a sound of surprise or pleasure
+aha a cry when you discover something
+ahoy a call used by sailors
+aw a sound of sympathy
+aye yes
+bah a sound of disgust
+boo a sound made to scare someone
+brr a sound made when cold
+da dad
+eh a sound asking someone to repeat
+er a sound made when pausing
+ew a sound of disgust
+gee a word of mild surprise
+ha a sound of laughter or triumph
+haha a sound of laughter
+heh a sound of quiet laughter
+hey a call to get attention
+hmm a sound made when thinking
+ho a call to get attention
+huh a sound of confusion
+nah an informal no
+nope an informal no
+oh a sound of surprise
+oho a cry of surprise
+oi a rude call to get attention
+oops said after a small mistake
+ouch a cry of pain
+ow a cry of pain
+phew a sound of relief
+psst a whisper to get attention
+sh a sound asking for quiet
+shh a sound asking for quiet
+ugh a sound of disgust
+uh a sound made when pausing
+um a sound made when pausing
+whee a cry of delight
+whew a sound of relief
+whoa a call to stop
+yay a cheer
+yep an informal yes
+yo an informal greeting
+yuck a sound of disgust
+yum a sound of enjoying food
+yup an informal yes
+gosh a word of mild surprise
+heck a mild word of annoyance
+
+# Common or short words WordNet lacks
+ae one, in Scots
+ag short for agriculture
+al an East Indian tree
+ba the soul, in ancient Egyptian belief
+bi short for bisexual
+bio a short account of someone's life
+bo a pal
+bra underwear that supports the bust
+bro an informal word for brother
+de of; from
+ed short for education
+ef the letter F
+eh a sound asking someone to repeat
+es the letter S
+et ate, in dialect
+eta the seventh letter of the Greek alphabet
+ex a former husband, wife or partner
+fe a Hebrew letter
+gi a martial arts outfit
+gis =gi
+goa a gazelle of Tibet
+jo a sweetheart, in Scots
+ka the spirit, in ancient Egyptian belief
+lo look; see
+med short for medical
+na no; not, in Scots
+ne born with the name of
+ob an objection
+od a force once thought to run through nature
+oe a whirlwind off the Faeroe Islands
+om a sound chanted in meditation
+op short for operation; a style of art that tricks the eye
+oy a cry of dismay
+po a chamber pot
+pow the sound of a blow
+sha a sound asking for quiet
+ta thanks
+un one, in dialect
+wo =woe
+xu a coin of Vietnam
+ya you, informally
+za short for pizza
+zen a calm, relaxed state
+app a computer program, often for a phone
+arf the sound of a bark
+def excellent, in slang
+emo a style of emotional rock music
+emu a large Australian bird that cannot fly
+ecru a pale brown colour
+guv an informal word for boss
+gorp a mix of nuts and dried fruit
+hon a dear person; honey
+lib short for liberation
+luv a dear person; love
+orc an imaginary fierce creature
+pow the sound of a blow
+rec short for recreation
+ref a person who makes sure players keep the rules
+reg short for regulation
+rem a unit of radiation dose
+rep a person who acts for others
+sax a saxophone
+tho an informal spelling of though
+tux a tuxedo
+udo a Japanese plant with edible shoots
+axel a jump in figure skating
+brie a soft French cheese
+filo very thin pastry
+gogo a style of dancing
+hong a trading house in China
+jeer shout rude comments at
+keto of or from a ketone
+kiva a round ceremonial room of the Pueblo
+nana an informal word for grandmother
+nosy wanting to know other people's business
+prez short for president
+prom a formal school dance
+sari a long wrapped dress worn in South Asia
+sexy attractive in an exciting way
+shea a tree whose nuts give a creamy fat
+stat right away
+tiki a carved Polynesian figure
+tole decorated metalware
+tong grab with tongs
+veto refuse to allow
+wack strange or bad, in slang
+yuca a plant with starchy roots; cassava
+yule the Christmas season
+
+# Clearer than WordNet's wording
+cat a small furry animal often kept as a pet
+dog a furry animal that barks, often kept as a pet
+rat a rodent like a large mouse
+water the clear liquid that falls as rain
+left the side opposite to right
+right the side opposite to left; correct
+good of high quality; kind
+train a line of railway cars joined together
+el an elevated railway
+be to exist; to have a quality
+do to carry out
+as to the same degree; while
+so to such a degree; therefore
+
+# Modern words from assets/words/extra.txt
+adulting doing the everyday tasks of a grown-up
+adware software that shows unwanted adverts
+aquafaba water from cooked chickpeas, used like egg white
+bae a sweetheart, in slang
+barista a person who makes coffee in a café
+beatdown a heavy defeat
+bestie a best friend
+biodiesel fuel made from plant or animal oils
+bitcoin a digital currency
+blogosphere all blogs and the people who write them
+botnet a group of hijacked computers
+bromance a close friendship between men
+chai spiced milky tea
+chatbot a program that holds a conversation
+chillax calm down and relax
+clickbait a headline written to make you click
+cosplay dress up as a character
+cosplayer a person who dresses up as a character
+crowdfund raise money from many people online
+crowdsource get work or ideas from many people online
+cryptocurrency digital money secured by codes
+cyber to do with computers and the internet
+cyberbully a person who bullies others online
+dox publish someone's private details online
+dubstep electronic dance music with heavy bass
+edamame young green soya beans
+emailer a person or program that sends email
+emoji a small picture used in messages
+esport a video game played as a sport
+facepalm cover your face with your hand in dismay
+fanboy an eager male fan
+fanfic a story written by a fan about known characters
+fangirl an eager female fan
+frenemy a friend who is also a rival
+gamify make a task more like a game
+geocache hide or hunt for items using GPS
+geotag add a location to a photo or post
+ginormous extremely large
+hacktivist a person who hacks for a cause
+hangry bad-tempered from hunger
+hashtag a word after a # sign that marks a topic
+listicle an article written as a list
+livestream broadcast live over the internet
+locavore a person who eats locally grown food
+login the act of signing in to a computer
+logon the act of signing in to a computer
+logout the act of signing out of a computer
+malware software made to do harm
+manga Japanese comic books
+mansplain explain something to a woman in a patronising way
+mashup a mix of two or more songs or sources
+matcha powdered green tea
+memed made into a meme
+mocktail a cocktail with no alcohol
+mojito a rum, lime and mint cocktail
+offline not connected to the internet
+oks =ok
+onesie a one-piece outfit
+panini a toasted Italian sandwich
+parkour running, jumping and climbing over obstacles
+phish trick people online into giving up secrets
+phisher a person who tricks others online
+pho a Vietnamese noodle soup
+photobomb spoil a photo by getting into it
+pilates exercises that build core strength
+podcaster a person who makes podcasts
+ransomware software that locks files until money is paid
+ringtone the sound a phone makes when called
+screensaver a moving picture on an idle screen
+screenshot a picture of what is on a screen
+selfie a photo you take of yourself
+smartphone a mobile phone that runs apps
+sriracha a hot chilli and garlic sauce
+staycation a holiday spent at home
+sus suspicious, in slang
+text send a written message by phone
+texter a person who sends text messages
+texting sending written messages by phone
+touchpad a pad you stroke to move a pointer
+trackpad a pad you stroke to move a pointer
+twerk dance with quick hip movements
+unfriend remove someone from your online friends
+username the name you use to sign in
+vape breathe in vapour from an electronic cigarette
+vaper a person who vapes
+vlog a video blog
+vlogger a person who makes video blogs
+wagyu a Japanese breed of beef cattle
+webcast a broadcast over the internet
+webcaster a person who broadcasts online
+webinar a class or meeting held online
+webisode an episode shown online
+weblog an online diary; a blog
+wifi wireless internet connection
+wiki a website that its users can edit
+yeet throw hard, in slang
+yuzu a sour Asian citrus fruit
+zine a small home-made magazine
+zoomer a person born around 1997 to 2012

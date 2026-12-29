@@ -13,23 +13,30 @@ class WordPlan {
   int get points => tiles.fold(0, (sum, t) => sum + t.points);
 }
 
-/// The English word list (ENABLE, public domain), held in memory.
+/// The English word list (ENABLE plus modern words, minus blocked ones),
+/// held in memory.
 class WordDictionary {
   WordDictionary._(this._words, this._set, this._masks);
 
-  /// Builds the dictionary from text with one word per line.
-  factory WordDictionary.fromText(String text) {
-    final words = <String>[];
-    for (final line in text.split('\n')) {
-      final w = line.trim().toUpperCase();
-      if (w.length >= 2 && w.length <= 15 && _isLetters(w)) words.add(w);
-    }
+  /// Builds the dictionary from text with one word per line. Words in [extra]
+  /// are added and words in [blocked] are left out, even if [extra] has them.
+  factory WordDictionary.fromText(String text, {String extra = '', String blocked = ''}) {
+    final set = {..._parse(text), ..._parse(extra)}..removeAll(_parse(blocked));
+    final words = set.toList();
     final masks = Int32List(words.length);
     for (var i = 0; i < words.length; i++) {
       masks[i] = _mask(words[i]);
     }
-    return WordDictionary._(words, words.toSet(), masks);
+    return WordDictionary._(words, set, masks);
   }
+
+  /// The playable words in [text]; comments and blank lines are skipped.
+  static Set<String> _parse(String text) => {
+    for (final line in text.split('\n'))
+      if (line.trim().toUpperCase() case final w
+          when w.length >= 2 && w.length <= 15 && _isLetters(w))
+        w,
+  };
 
   final List<String> _words;
   final Set<String> _set;

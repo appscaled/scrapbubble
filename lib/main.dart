@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,6 +8,10 @@ import 'ui/palette.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(
+        ['WordNet'], await rootBundle.loadString('assets/words/WORDNET_LICENSE.txt'));
+  });
   // Phones play upright.
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   runApp(const ScrapBubbleApp());
@@ -43,9 +48,16 @@ class _Loader extends StatefulWidget {
 }
 
 class _LoaderState extends State<_Loader> {
-  late final Future<WordDictionary> _words = rootBundle
-      .loadString('assets/words/enable1.txt')
-      .then(WordDictionary.fromText);
+  late final Future<WordDictionary> _words = _loadWords();
+
+  static Future<WordDictionary> _loadWords() async {
+    final [words, extra, blocked] = await Future.wait([
+      rootBundle.loadString('assets/words/enable1.txt'),
+      rootBundle.loadString('assets/words/extra.txt'),
+      rootBundle.loadString('assets/words/blocked.txt'),
+    ]);
+    return WordDictionary.fromText(words, extra: extra, blocked: blocked);
+  }
 
   @override
   Widget build(BuildContext context) {

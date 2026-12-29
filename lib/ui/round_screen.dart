@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flame/game.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../game/definitions.dart';
 import '../game/dictionary.dart';
 import '../game/letters.dart';
 import '../game/rival_brain.dart';
@@ -78,7 +79,7 @@ class _RoundScreenState extends State<RoundScreen> {
                   listenable: _engine,
                   builder: (context, _) {
                     if (_engine.phase == RoundPhase.over) {
-                      return _Results(
+                      return RoundResults(
                         engine: _engine,
                         onAgain: () => setState(() {
                           _engine.dispose();
@@ -391,12 +392,22 @@ Widget _tileRow(RoundEngine engine, List<Tile> tiles, Color color, {required boo
   });
 }
 
-class _Results extends StatelessWidget {
-  const _Results({required this.engine, required this.onAgain, required this.onHome});
+/// The end-of-round screen: scores, and every word played with its meaning.
+class RoundResults extends StatelessWidget {
+  const RoundResults({
+    super.key,
+    required this.engine,
+    required this.onAgain,
+    required this.onHome,
+    this.definitions,
+  });
 
   final RoundEngine engine;
   final VoidCallback onAgain;
   final VoidCallback onHome;
+
+  /// Where meanings come from; the bundled file if null.
+  final Future<Definitions>? definitions;
 
   @override
   Widget build(BuildContext context) {
@@ -465,15 +476,21 @@ class _Results extends StatelessWidget {
         for (final word in words)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 3),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                    child: Text(word.word,
-                        style: TextStyle(fontWeight: FontWeight.w700, color: color))),
-                Text(
-                  '${word.base}${word.fast ? ' x1.5' : ''} x${word.combo} = ${word.total}',
-                  style: const TextStyle(color: Palette.textSoft),
+                Row(
+                  children: [
+                    Expanded(
+                        child: Text(word.word,
+                            style: TextStyle(fontWeight: FontWeight.w700, color: color))),
+                    Text(
+                      '${word.base}${word.fast ? ' x1.5' : ''} x${word.combo} = ${word.total}',
+                      style: const TextStyle(color: Palette.textSoft),
+                    ),
+                  ],
                 ),
+                _Meaning(word.word, definitions ?? Definitions.bundled),
               ],
             ),
           ),
@@ -488,6 +505,29 @@ class _Results extends StatelessWidget {
           ],
         ),
       );
+}
+
+/// A word's short definition, in small print.
+class _Meaning extends StatelessWidget {
+  const _Meaning(this.word, this.definitions);
+
+  final String word;
+  final Future<Definitions> definitions;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Definitions>(
+      future: definitions,
+      builder: (context, snap) {
+        final text = snap.hasData
+            ? snap.data!.lookup(word) ?? 'No definition available'
+            : snap.hasError
+                ? 'Could not load definitions'
+                : '';
+        return Text(text, style: const TextStyle(fontSize: 12, color: Palette.textMuted));
+      },
+    );
+  }
 }
 
 class _PauseCover extends StatelessWidget {

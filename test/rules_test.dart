@@ -7,7 +7,12 @@ import 'package:scrap_bubble/game/letters.dart';
 import 'package:scrap_bubble/game/round_engine.dart';
 
 void main() {
-  final dict = WordDictionary.fromText(File('assets/words/enable1.txt').readAsStringSync());
+  String wordFile(String name) => File('assets/words/$name').readAsStringSync();
+  final dict = WordDictionary.fromText(
+    wordFile('enable1.txt'),
+    extra: wordFile('extra.txt'),
+    blocked: wordFile('blocked.txt'),
+  );
 
   RoundEngine newEngine({int seed = 1}) {
     final e = RoundEngine(dictionary: dict, random: Random(seed));
@@ -48,6 +53,21 @@ void main() {
     expect(dict.length, greaterThan(160000));
     expect(dict.contains('TRAIN'), isTrue);
     expect(dict.contains('QXZT'), isFalse);
+  });
+
+  test('modern words are added and blocked words are left out', () {
+    for (final w in ['QI', 'ZA', 'EMAIL', 'SELFIE']) {
+      expect(dict.contains(w), isTrue, reason: w);
+    }
+    for (final line in wordFile('blocked.txt').split('\n')) {
+      final w = line.trim();
+      if (w.isEmpty || w.startsWith('#')) continue;
+      expect(dict.contains(w), isFalse, reason: w);
+    }
+    // Innocent words that merely look like blocked ones.
+    for (final w in ['ARSENAL', 'SQUAWK', 'GRAPE', 'SNIGGER', 'SHITAKE']) {
+      expect(dict.contains(w), isTrue, reason: w);
+    }
   });
 
   test('tile values follow the 1/2/3/5 scale', () {

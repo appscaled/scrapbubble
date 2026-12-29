@@ -61,6 +61,10 @@ flutter:
 
   assets:
     - assets/words/enable1.txt
+    - assets/words/extra.txt
+    - assets/words/blocked.txt
+    - assets/words/definitions.txt
+    - assets/words/WORDNET_LICENSE.txt
 
   # To add assets to your application, add an assets section, like this:
   # assets:

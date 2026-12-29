@@ -23,7 +23,8 @@ a computer rival called Bolt.
   The word must use at least 2 letters from the bubble. Tap tiles to spell,
   tap a picked tile to take it back, use the backspace button to remove
   the last tile, or Clear to start again, then Submit.
-- Words are checked against the ENABLE word list (168,551 words).
+- Words are checked against the ENABLE word list plus modern words such as QI
+  and EMAIL, minus offensive ones (168,608 words).
 - When you or Bolt find a word, the bubble pops into droplets and the word
   shows where it was, with its score, before fading away.
 - Score = tile total (letters are worth 1, 2, 3 or 5), times 1.5 rounded up if
@@ -158,7 +159,7 @@ rounds with Bolt run to the end.
 | `lib/game/dictionary.dart` | Word list loading, checking and the word finder Bolt uses |
 | `lib/game/scrap_bubble_game.dart` | Flame drawing of the bubbles, rings, labels and score pops |
 | `lib/ui/` | Home screen, top bar, word composer, hand and results |
-| `assets/words/` | The ENABLE word list and its licence note |
+| `assets/words/` | The ENABLE word list, the extra and blocked words, and a licence note |
 
 ## Notes and choices made for the prototype
 

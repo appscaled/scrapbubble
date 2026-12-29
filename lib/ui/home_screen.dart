@@ -71,7 +71,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Prototype · ${widget.dictionary.length} words from the ENABLE list',
+                  'Prototype · ${widget.dictionary.length} words',
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Palette.textMuted, fontSize: 12),
                 ),
