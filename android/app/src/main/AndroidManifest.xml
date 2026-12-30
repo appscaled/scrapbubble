@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Guest sign-in and saving scores. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Scrap Bubble"
         android:name="${applicationName}"

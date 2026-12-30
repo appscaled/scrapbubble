@@ -1,0 +1,37 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Everything not allowed below is refused.
+
+    match /players/{uid}/rounds/{roundId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      function whole(value, most) {
+        return value is int && value >= 0 && value <= most;
+      }
+
+      // Must match lib/online/round_record.dart.
+      function isRound(d) {
+        return d.keys().hasOnly(['mode', 'level', 'score', 'boltScore', 'bestCombo', 'words', 'fastWords', 'playedAt'])
+          && d.keys().hasAll(['mode', 'level', 'score', 'boltScore', 'bestCombo', 'words', 'fastWords', 'playedAt'])
+          && d.mode == 'classic'
+          && d.level in ['easy', 'medium', 'hard']
+          && whole(d.score, 100000)
+          && whole(d.boltScore, 100000)
+          && whole(d.bestCombo, 5)
+          && whole(d.words, 1000)
+          && whole(d.fastWords, d.words)
+          && d.playedAt == request.time;
+      }
+
+      // Players see and add only their own rounds. A saved round can't be
+      // edited or deleted from the game.
+      allow read: if isOwner();
+      allow create: if isOwner() && isRound(request.resource.data);
+    }
+  }
+}

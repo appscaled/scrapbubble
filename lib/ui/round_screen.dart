@@ -8,6 +8,8 @@ import '../game/letters.dart';
 import '../game/rival_brain.dart';
 import '../game/round_engine.dart';
 import '../game/scrap_bubble_game.dart';
+import '../online/round_record.dart';
+import '../online/score_service.dart';
 import 'palette.dart';
 import 'widgets.dart';
 
@@ -27,6 +29,9 @@ class _RoundScreenState extends State<RoundScreen> {
   late ScrapBubbleGame _game;
   int _round = 0;
 
+  /// Whether this round's score has reached the server; null until it ends.
+  final ValueNotifier<SaveState?> _saveState = ValueNotifier(null);
+
   @override
   void initState() {
     super.initState();
@@ -35,13 +40,27 @@ class _RoundScreenState extends State<RoundScreen> {
 
   void _newRound() {
     _engine = RoundEngine(dictionary: widget.dictionary, rivalLevel: widget.level);
+    _engine.addListener(_saveWhenOver);
     _game = ScrapBubbleGame(_engine);
     _round++;
+    _saveState.value = null;
+  }
+
+  /// Sends the score once, when the round ends.
+  Future<void> _saveWhenOver() async {
+    if (!ScoreService.supported) return;
+    if (_engine.phase != RoundPhase.over || _saveState.value != null) return;
+    final round = _round;
+    _saveState.value = SaveState.saving;
+    final result = await ScoreService.instance.save(RoundRecord.fromEngine(_engine, widget.level));
+    // The player may have left or started another round in the meantime.
+    if (mounted && round == _round) _saveState.value = result;
   }
 
   @override
   void dispose() {
     _engine.dispose();
+    _saveState.dispose();
     super.dispose();
   }
 
@@ -80,6 +99,7 @@ class _RoundScreenState extends State<RoundScreen> {
                     if (_engine.phase == RoundPhase.over) {
                       return _Results(
                         engine: _engine,
+                        saveState: _saveState,
                         onAgain: () => setState(() {
                           _engine.dispose();
                           _newRound();
@@ -392,9 +412,15 @@ Widget _tileRow(RoundEngine engine, List<Tile> tiles, Color color, {required boo
 }
 
 class _Results extends StatelessWidget {
-  const _Results({required this.engine, required this.onAgain, required this.onHome});
+  const _Results({
+    required this.engine,
+    required this.saveState,
+    required this.onAgain,
+    required this.onHome,
+  });
 
   final RoundEngine engine;
+  final ValueNotifier<SaveState?> saveState;
   final VoidCallback onAgain;
   final VoidCallback onHome;
 
@@ -431,6 +457,24 @@ class _Results extends StatelessWidget {
             'Best combo x${max(1, you.bestCombo)} · Fast words ${you.fastWords} of ${you.words.length}',
             textAlign: TextAlign.center,
             style: const TextStyle(color: Palette.textSoft),
+          ),
+          ValueListenableBuilder<SaveState?>(
+            valueListenable: saveState,
+            builder: (context, state, _) => state == null
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      switch (state) {
+                        SaveState.saving => 'Saving your score…',
+                        SaveState.saved => 'Score saved',
+                        SaveState.waiting => 'Score not sent yet. Keep the game open until you are back online.',
+                        SaveState.failed => 'Could not save this score',
+                      },
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 12, color: Palette.textMuted),
+                    ),
+                  ),
           ),
           const SizedBox(height: 20),
           ..._wordList('Your words', you.words, Palette.lime),

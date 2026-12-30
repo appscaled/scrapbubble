@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'game/dictionary.dart';
+import 'online/score_service.dart';
 import 'ui/home_screen.dart';
 import 'ui/palette.dart';
 
@@ -9,6 +10,7 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   // Phones play upright.
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  ScoreService.instance.start();
   runApp(const ScrapBubbleApp());
 }
 

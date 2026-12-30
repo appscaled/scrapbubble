@@ -6,8 +6,8 @@ build a combo.
 
 This is the first playable prototype of the core loop, built with Flutter and
 the Flame game engine. It runs on Windows, Android, iPhone and in a web
-browser. There is nothing online yet: one Classic round of 90 seconds against
-a computer rival called Bolt.
+browser. It has one Classic round of 90 seconds against a computer
+rival called Bolt, and saves your scores online as a guest.
 
 ## What the prototype does
 
@@ -42,8 +42,7 @@ a computer rival called Bolt.
 - Pause button during play.
 
 Not in the prototype yet: other modes (5X Killer, Sprint, Long Words), day
-mode, sounds, final art and fonts, the start page, leagues, reminders and the
-Firebase backend.
+mode, sounds, final art and fonts, the start page, leagues and reminders.
 
 ## Setting up on Windows with Cursor
 
@@ -136,6 +135,29 @@ flutter build apk --release
 The file is `build\app\outputs\flutter-apk\app-release.apk`. Android will ask
 you to allow installs from the app you open it with.
 
+## Online scores (Firebase)
+
+On Android, iPhone and the web, the game signs each player in as a guest and
+saves every finished round to Firestore, in the Firebase project
+`scrap-bubble`. It plays normally without a connection. The Windows version
+stays offline, because Firebase for Windows is only meant for development.
+
+- A round is stored at `players/{player ID}/rounds/{round ID}`.
+- `firestore.rules` lets players read and add only their own rounds. It
+  checks that a score looks valid, but can't prove it was really played.
+- The keys in `lib/firebase_options.dart` identify the project and are meant
+  to ship inside the app. The rules are what protect the data.
+
+Rules and the web version go live only when you publish them:
+
+```
+npm install -g firebase-tools
+firebase login
+firebase deploy --only firestore:rules
+flutter build web
+firebase deploy --only hosting
+```
+
 ## Tests
 
 ```
@@ -157,6 +179,8 @@ rounds with Bolt run to the end.
 | `lib/game/rival_brain.dart` | How Bolt plays at each level |
 | `lib/game/dictionary.dart` | Word list loading, checking and the word finder Bolt uses |
 | `lib/game/scrap_bubble_game.dart` | Flame drawing of the bubbles, rings, labels and score pops |
+| `lib/online/` | Guest sign-in and saving finished rounds |
+| `firestore.rules` | Who can read and write what in the database |
 | `lib/ui/` | Home screen, top bar, word composer, hand and results |
 | `assets/words/` | The ENABLE word list and its licence note |
 
