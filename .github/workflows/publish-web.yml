@@ -1,0 +1,58 @@
+# Builds the web version of Scrap Bubble on every push to main and
+# publishes it to Firebase Hosting (project scrap-bubble).
+#
+# Publishing needs one repository secret, FIREBASE_SERVICE_ACCOUNT_SCRAP_BUBBLE,
+# holding a Firebase service account key (see "Publishing the web version" in the README). Until it is added,
+# the workflow still tests and builds the game, and skips publishing.
+
+name: Publish web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: publish-web
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    env:
+      HAS_FIREBASE_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SCRAP_BUBBLE != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.4
+          cache: true
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Run tests
+        run: flutter test
+
+      - name: Build the web version
+        run: flutter build web --release
+
+      - name: Publish to Firebase Hosting
+        if: env.HAS_FIREBASE_KEY == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SCRAP_BUBBLE }}
+          projectId: scrap-bubble
+          channelId: live
+
+      - name: Note that publishing was skipped
+        if: env.HAS_FIREBASE_KEY != 'true'
+        run: echo "::warning::Built and tested, but not published. Add the FIREBASE_SERVICE_ACCOUNT_SCRAP_BUBBLE secret to publish."

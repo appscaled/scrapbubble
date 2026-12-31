@@ -148,14 +148,37 @@ stays offline, because Firebase for Windows is only meant for development.
 - The keys in `lib/firebase_options.dart` identify the project and are meant
   to ship inside the app. The rules are what protect the data.
 
-Rules and the web version go live only when you publish them:
+### Publishing the web version
+
+Every push to `main` builds the web version on GitHub and publishes it to
+Firebase Hosting (workflow `.github/workflows/publish-web.yml`). Nothing needs
+installing on your computer. You can see each run in the repo's **Actions**
+tab, and start one by hand there with **Run workflow**.
+
+It needs one secret, set up once:
+
+1. Open the Google Cloud console for the `scrap-bubble` project at
+   https://console.cloud.google.com/iam-admin/serviceaccounts?project=scrap-bubble
+   and click **Create service account**. Name it `github-publish`, give it the
+   roles **Firebase Hosting Admin** and **API Keys Viewer**, and click
+   **Done**.
+2. Open that service account, go to **Keys > Add key > Create new key**,
+   pick **JSON** and download the file.
+3. In GitHub, open the repo's **Settings > Secrets and variables > Actions**,
+   click **New repository secret**, name it
+   `FIREBASE_SERVICE_ACCOUNT_SCRAP_BUBBLE`, paste the whole contents of the
+   JSON file and save. Then delete the downloaded file.
+
+Until the secret is there, each run still tests and builds the game and skips
+the publishing step.
+
+The database rules are not published by the workflow. Publish them by hand
+when `firestore.rules` changes:
 
 ```
 npm install -g firebase-tools
 firebase login
 firebase deploy --only firestore:rules
-flutter build web
-firebase deploy --only hosting
 ```
 
 ## Tests
